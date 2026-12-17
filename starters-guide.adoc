@@ -1,0 +1,731 @@
+= Introduction to Flutter: A Starter's Guide
+Neil Finn Helber
+v1.0, 2026-12-16
+:doctype: book
+:toc:
+:toclevels: 2
+:pdf-theme: starters
+:sectnums:
+:sectnumlevels: 2
+:icons: font
+:source-highlighter: rouge
+:experimental:
+:idprefix:
+:idseparator: -
+:title-page:
+:url-docs: https://docs.flutter.dev
+:url-install: https://docs.flutter.dev/get-started
+:url-dart: https://dart.dev/language
+:url-widgets: https://docs.flutter.dev/ui
+:url-layout: https://docs.flutter.dev/ui/layout
+:url-nav: https://docs.flutter.dev/ui/navigation
+:url-net: https://docs.flutter.dev/cookbook/networking/fetch-data
+:url-test: https://docs.flutter.dev/testing/overview
+:url-migration: https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui
+:url-pub: https://pub.dev
+
+== Introduction
+ 
+*You can find sample code under:*     +
+ https://github.com/NeilFinnHelber/Introduction-to-Flutter
+
+ Flutter is a framework made by Google, that allows you to create apps which can be used on both Android and IOS phones. Flutter uses its self-created programming language, called dart and then builds the app for Android, iOS, the web and even desktop computers from that one project.
+
+This is guide is made for people who haven't worked with Flutter yet, but can already program (at least a bit). We start with how it works in general and then build our way up.
+
+=== Structure of this guide
+
+Chapters 2 and 3 explain the basics of Flutter and Dart and how to set everything up in VS Code. In chapters 4 to 7 we look at widgets, layouts, moving between screens and loading data from the internet. Chapter 8 puts these things together in a homework tracker, and chapter 9 sums up what I would keep in mind for your own projects.
+
+=== Prerequisites
+
+You should know an object-oriented language such as Java or C#. You will also need VS Code, Flutter 3.50 or newer and something to run your app on, which can be a browser, an emulator or your own phone.
+
+NOTE: A lot of tutorials online still import `package:flutter/material.dart`. This has been deprecated since Flutter 3.50, so we use the package `material_ui` instead. Please try not to mix the two in one project.
+
+=== A first example
+
+Before we get into the details, here is a whole Flutter app. All it does is show a title bar with some text below it, but it already contains many things that you will see again and again.
+
+[source,dart]
+----
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const HelloApp());                                 // <1>
+}
+
+class HelloApp extends StatelessWidget {                    // <2>
+  const HelloApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {                      // <3>
+    return MaterialApp(                                     // <4>
+      home: Scaffold(                                       // <5>
+        appBar: AppBar(title: const Text('My first app')),
+        body: const Center(child: Text('Hello Flutter!')),
+      ),
+    );
+  }
+}
+----
+<1> `runApp` puts our first widget on the screen.
+<2> The app itself is also a widget.
+<3> In `build` we describe what should be shown.
+<4> `MaterialApp` takes care of general things such as the theme and navigation.
+<5> `Scaffold` gives us the usual frame of a screen, with a bar at the top and a body.
+
+== Flutter Fundamentals
+
+=== How Flutter draws the screen
+
+Some frameworks more or less show a website inside of an app, others use the buttons and lists that the operating system already has. Flutter does neither of these, it draws everything on the screen itself. This means that your app looks nearly the same on every device and you can design it however you want. It does have a downside though, because when Apple or Google release a new design, Flutter has to rebuild it before you can use it.
+
+[cols="1,3", options="header"]
+|===
+| Layer | Task
+
+| Framework
+| The part written in Dart, which includes the widgets and animations that we work with.
+
+| Engine
+| Mostly C++. It does the actual drawing and runs our Dart code.
+
+| Embedder
+| Starts the app on the respective platform, for example Android or Windows.
+|===
+
+One of the wonders of Flutter during development is _hot reload_. You change something, save the file and see the result a few seconds later, whilst the app keeps the data you had already entered. This works because Dart is compiled while the app is running. For the finished app it is compiled beforehand (into machine code, or JavaScript and WebAssembly on the web), which makes it start faster.
+
+=== Declarative user interfaces
+
+If you worked a lot with older UI-Toolkits such as JavaFX, you may be familiar with declarative markup (for example XML code). This system divides the code into design and logic. Flutter does not have these foibles, as it uses a UI-as-code system, where the developer writes code in a Widget-Tree structure and Flutter automatically converts it into visual UI elements.
+
+=== Dart in a nutshell
+
+If you know Java or C#, you will be able to read most Dart code right away. There are a few things which might be new to you, so here is a example.
+
+[source,dart]
+----
+class Student {
+  final String name;                                   // <1>
+  final int? age;                                      // <2>
+
+  const Student({required this.name, this.age});       // <3>
+
+  String describe() => '$name (${age ?? 'unknown'})';  // <4>
+}
+
+Future<void> main() async {                            // <5>
+  var students = [                                     // <6>
+    const Student(name: 'Anna', age: 18),
+    const Student(name: 'Ben'),
+  ];
+
+  await Future.delayed(const Duration(seconds: 1));    // <7>
+  students.map((s) => s.describe()).forEach(print);    // <8>
+}
+----
+<1> A `final` field cannot be changed after it has been set.
+<2> Because of the `?`, this value is allowed to be `null`.
+<3> Parameters in curly brackets are passed by name, and `required` ones have to be given.
+<4> `=>` is a shorter way to write a function with one expression, `??` gives us a replacement if the value is `null`.
+<5> Asynchronous functions return a `Future`.
+<6> Dart works out the type by itself here, which is `List<Student>`.
+<7> `await` waits for something without freezing the app.
+<8> This prints `Anna (18)` and `Ben (unknown)`.
+
+You will also often see names starting with an underscore, for example `_counter`. A leading underscore (_) turns almost any named identifiers into *library-private*. There is no true 
+_package-private_ in Flutter, privacy is always forced at library level. 
+
+[.small]
+_Further reading:_ {url-dart}[Dart language tour]
+
+== Setting Up the Project
+
+=== Installation in VS Code
+
+First install VS Code. -> install the *Flutter* extension inside the Extensions view on the left middle pane of VS Code. 
+You do not need to download anything to start using Dart, as it comes along with the Flutter extension.  
+
+-->> Now open the command palette with kbd:[Ctrl+Shift+P] (kbd:[Cmd+Shift+P] on a Mac) and run *Flutter: New Project*. In case you do not have the Flutter SDK yet, VS Code will offer to download it for you.
+
+It is worth running `flutter doctor` in the terminal afterwards, since it tells you what is still missing. For an Android emulator you also need Android Studio, and iOS apps can only be built on a Mac with Xcode. But you can also start in a browser of your choice, or download an android emulator to VS Code (if you're so inclined).
+
+=== Creating and running an app
+
+You can also do all of this in the terminal.
+
+[source,shell]
+----
+flutter create homework_tracker   # <1>
+cd homework_tracker
+flutter devices                   # <2>
+flutter run -d chrome             # <3>
+----
+With kbd:[r] you can hot reload and with kbd:[R] you restart it.
+
+In VS Code you can also just press kbd:[F5], which additionally lets you use breakpoints.
+
+=== Project structure
+
+A new project contains quite a few folders, but you only need to care about some of them.
+
+....
+homework_tracker/
+  lib/            <- our Dart code, starts at main.dart
+  test/           <- automated tests
+  android/ ios/ web/ ...   <- platform specific files
+  pubspec.yaml    <- name, version and dependencies
+....
+
+You will spend most of your time in `lib` and sometimes in `pubspec.yaml`. If you need a package from {url-pub}[pub.dev], you can add it with `flutter pub add <name>`.
+
+[.small]
+_Further reading:_ {url-install}[Flutter installation guide]
+
+== Widgets
+
+In Flutter nearly everything you work with is a widget. Buttons and texts are widgets, but so are things like spacing and alignment, which surprised me at first glance since you cannot really see them. You put widgets inside of other widgets, and the result is called the _widget tree_.
+
+=== Stateless widgets
+
+A `StatelessWidget` only depends on what you pass into it. As long as those values stay the same, it will also look the same.
+
+[source,dart]
+----
+class Greeting extends StatelessWidget {
+  const Greeting({super.key, required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'Hello $name!',
+      style: Theme.of(context).textTheme.headlineMedium,   // <1>
+    );
+  }
+}
+----
+<1> Through the `context` a widget knows where it is in the tree, which we use here to get the text style from the theme.
+
+=== Stateful widgets
+
+Some things on the screen have to change whilst the app is running, such as a counter. For this we need a `StatefulWidget`, which is made up of two classes. The second one is the `State` object, and it stays alive when the widget gets rebuilt.
+
+[source,dart]
+----
+class Counter extends StatefulWidget {
+  const Counter({super.key});
+
+  @override
+  State<Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<Counter> {
+  int _count = 0;                                   // <1>
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: () => setState(() => _count++),    // <2>
+      child: Text('Clicked $_count times'),
+    );
+  }
+}
+----
+<1> This is the value that changes.
+<2> `setState` changes it and also tells Flutter to run `build` again.
+
+IMPORTANT: If you change `_count` without `setState`, the variable does change but you will not see it on the screen. This is a very easy mistake to make, so check this first if your app does not update.
+
+=== The life cycle of a state
+
+A `State` has more methods than just `build`. These three are the ones which you will need most often.
+
+[cols="1,3", options="header"]
+|===
+| Method | When it is called
+
+| `initState`
+| Only once at the start, which makes it a good place to load data.
+
+| `build`
+| Every time the screen is drawn again, so try to keep it quick.
+
+| `dispose`
+| When the widget is removed. Controllers and timers should be cleaned up here.
+|===
+
+[.small]
+_Further reading:_ {url-widgets}[Building user interfaces]
+
+== Layouts
+
+=== Basic layout widgets
+
+We use Widgets to arrange/display things on the screen. You do not have to learn all of them at once, with the ones below you can already build a lot.
+
+[cols="1,3", options="header"]
+|===
+| Widget | Purpose
+
+| `Row`, `Column`
+| Put their children next to each other or underneath each other.
+
+| `Padding`, `SizedBox`
+| Add some space, or set a fixed size.
+
+| `Expanded`
+| Makes a child use the space which is left over.
+
+| `Center`, `Align`
+| Decide where a child sits.
+
+| `Stack`
+| Puts widgets on top of one another.
+
+| `ListView`
+| A list that you can scroll.
+|===
+
+As an example, let us build a small profile line with an icon and two lines of text beside it.
+
+[source,dart]
+----
+class ProfileLine extends StatelessWidget {
+  const ProfileLine({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Icon(Icons.person, size: 48),
+          SizedBox(width: 12),                                // <1>
+          Expanded(                                           // <2>
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,   // <3>
+              children: [
+                Text('Anna Muster'),
+                Text('Student at a higher technical college'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+----
+<1> An empty box is a simple way to get a gap.
+<2> Without `Expanded` a long text would run off the screen.
+<3> Moves both texts to the left.
+
+=== Constraints
+
+At some point you will run into a layout error, to fix this you may need to understand how Flutter decides on sizes. Explained in simple terms: The parent tells the child how big it is allowed to be, the child picks a size within those limits, and then the parent places it.
+
+For example, a classic case is a `ListView` inside of a `Column`. The column does not limit the height, whilst the list tries to take up as much as it can, so Flutter shows an error. If you wrap the list in `Expanded`, the problem is solved.
+
+=== Long lists
+
+
+If your list has many entries, use `ListView.builder`. It builds items lazily on demand instead of constructing every widget in a list upfront. Which saves a lot of time and work, since it generates dynamic rows and doesnt force the dev to manually write, maintain, or convert lists of widgets. 
+
+[source,dart]
+----
+ListView.builder(
+  itemCount: students.length,
+  itemBuilder: (context, index) => ListTile(
+    leading: const Icon(Icons.school),
+    title: Text(students[index].name),
+  ),
+)
+----
+
+[.small]
+_Further reading:_ {url-layout}[Layouts in Flutter]
+
+== Navigation and User Input
+
+=== Moving between screens
+
+You can imagine the screens of your app as a pile of cards. With `push` you put a new one on top and with `pop` you take it out again. A screen can also hand back a value when it closes, which is really useful for forms.
+
+[source,dart]
+----
+Future<void> openDetails(BuildContext context) async {
+  final result = await Navigator.push<String>(           // <1>
+    context,
+    MaterialPageRoute(builder: (_) => const DetailScreen()),
+  );
+  debugPrint('Returned: $result');                       // <2>
+}
+
+class DetailScreen extends StatelessWidget {
+  const DetailScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Details')),
+      body: Center(
+        child: FilledButton(
+          onPressed: () => Navigator.pop(context, 'done'),  // <3>
+          child: const Text('Finish'),
+        ),
+      ),
+    );
+  }
+}
+----
+<1> Opens the new screen and waits until it is closed again.
+<2> If the user only presses the back button, `result` is `null`.
+<3> Closes the screen and sends a value back.
+
+Once your app has a lot of screens, you might want to have a look at the package `go_router`.
+
+=== Reading text input
+
+To get the text out of a `TextField` we use a `TextEditingController`. Do not forget to dispose it when you are done with it.
+
+[source,dart]
+----
+class NameForm extends StatefulWidget {
+  const NameForm({super.key});
+
+  @override
+  State<NameForm> createState() => _NameFormState();
+}
+
+class _NameFormState extends State<NameForm> {
+  final _controller = TextEditingController();
+  String _greeting = '';
+
+  @override
+  void dispose() {
+    _controller.dispose();                       // <1>
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        TextField(
+          controller: _controller,
+          decoration: const InputDecoration(labelText: 'Your name'),
+        ),
+        FilledButton(
+          onPressed: () => setState(
+            () => _greeting = 'Hi ${_controller.text}',   // <2>
+          ),
+          child: const Text('Greet'),
+        ),
+        Text(_greeting),
+      ],
+    );
+  }
+}
+----
+<1> Cleans up the controller.
+<2> Takes the current text and shows it under the button.
+
+[.small]
+_Further reading:_ {url-nav}[Navigation and routing]
+
+== Working with Data
+
+=== Loading data from the internet
+
+Sooner or later your app will probably need data from a server. For this we first add the package `http`.
+
+[source,shell]
+----
+flutter pub add http
+----
+
+Servers mostly answer with JSON. We should turn this into a Dart object straight away, because then you only have to type the field names in one place.
+
+[source,dart]
+----
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class Todo {
+  final String title;
+  final bool completed;
+
+  Todo({required this.title, required this.completed});
+
+  factory Todo.fromJson(Map<String, dynamic> json) => Todo(    // <1>
+        title: json['title'] as String,
+        completed: json['completed'] as bool,
+      );
+}
+
+Future<Todo> fetchTodo() async {
+  final url = Uri.parse('https://jsonplaceholder.typicode.com/todos/1');
+  final response = await http.get(url);                        // <2>
+
+  if (response.statusCode != 200) {                            // <3>
+    throw Exception('Request failed: ${response.statusCode}');
+  }
+  return Todo.fromJson(
+    jsonDecode(response.body) as Map<String, dynamic>,
+  );
+}
+----
+<1> Builds a `Todo` out of the JSON data.
+<2> Sends a request to a free test API.
+<3> If something went wrong we should know about it, not ignore it.
+
+TIP: For Android release builds, add the internet permission `android.permission.INTERNET` to the file `AndroidManifest.xml` in `android/app/src/main`.
+
+=== Showing the result with FutureBuilder
+
+Loading takes a moment, a `FutureBuilder` rebuilds itself once the data has arrived to show users that something is happening. 
+
+[source,dart]
+----
+class TodoView extends StatefulWidget {
+  const TodoView({super.key});
+
+  @override
+  State<TodoView> createState() => _TodoViewState();
+}
+
+class _TodoViewState extends State<TodoView> {
+  late final Future<Todo> _todo = fetchTodo();        // <1>
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Todo>(
+      future: _todo,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {                      // <2>
+          return Text('Error: ${snapshot.error}');
+        }
+        final todo = snapshot.data;
+        if (todo == null) {                           // <3>
+          return const CircularProgressIndicator();
+        }
+        return Text(todo.title);                      // <4>
+      },
+    );
+  }
+}
+----
+<1> This way the request is only sent once. Had we called `fetchTodo()` inside of `build`, it would be sent again on every rebuild.
+<2> Shows the error if there is one.
+<3> We have no data yet, so a loading circle is shown.
+<4> Shows the title once it is there.
+
+=== Where to keep state
+
+`setState` can be used as long as only one widget needs a value. When a second screen needs it too, you can move it up into a parent widget and pass it down from there. There are also packages such as `provider` or `riverpod` for bigger apps. I personally would not start with them, since it is much easier to understand what they are good for once you have had the problem yourself.
+
+If you only want to save a few settings on the device, look at `shared_preferences`.
+
+[.small]
+_Further reading:_ {url-net}[Fetching data from the internet]
+
+== A Complete Example: Homework Tracker
+
+Now we can put it all together. Our app lets you add homework, tick it off and swipe it away once you do not need it anymore. Replace everything in `lib/main.dart` with the code below to try it out. Keep in mind that nothing is saved, so your list will be empty again after a restart.
+
+=== The source code
+
+[source,dart]
+----
+import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(const HomeworkApp());
+
+class HomeworkApp extends StatelessWidget {
+  const HomeworkApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Homework Tracker',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),  // <1>
+      ),
+      home: const HomeScreen(),
+    );
+  }
+}
+
+class Task {                                                          // <2>
+  Task(this.title);
+
+  final String title;
+  bool done = false;
+}
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final List<Task> _tasks = [];                                       // <3>
+
+  Future<void> _addTask() async {
+    final title = await Navigator.push<String>(                       // <4>
+      context,
+      MaterialPageRoute(builder: (_) => const AddTaskScreen()),
+    );
+    if (title != null && title.isNotEmpty) {
+      setState(() => _tasks.add(Task(title)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final open = _tasks.where((t) => !t.done).length;                 // <5>
+
+    return Scaffold(
+      appBar: AppBar(title: Text('Homework ($open open)')),
+      body: _tasks.isEmpty
+          ? const Center(child: Text('Nothing to do. Enjoy it!'))
+          : ListView.builder(
+              itemCount: _tasks.length,
+              itemBuilder: (context, index) {
+                final task = _tasks[index];
+                return Dismissible(                                   // <6>
+                  key: ObjectKey(task),
+                  onDismissed: (_) => setState(() => _tasks.remove(task)),
+                  background: const ColoredBox(color: Colors.red),
+                  child: CheckboxListTile(
+                    title: Text(task.title),
+                    value: task.done,
+                    onChanged: (value) =>
+                        setState(() => task.done = value ?? false),
+                  ),
+                );
+              },
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addTask,
+        child: const Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class AddTaskScreen extends StatefulWidget {
+  const AddTaskScreen({super.key});
+
+  @override
+  State<AddTaskScreen> createState() => _AddTaskScreenState();
+}
+
+class _AddTaskScreenState extends State<AddTaskScreen> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() => Navigator.pop(context, _controller.text.trim());    // <7>
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('New homework')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Task'),
+              onSubmitted: (_) => _save(),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _save, child: const Text('Save')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+----
+<1> Flutter creates a whole colour scheme from this one colour.
+<2> A normal Dart class which holds one task.
+<3> All tasks are stored in the state of the home screen.
+<4> Opens the second screen and waits for the new title.
+<5> We count the open tasks on every build, so the number is always correct.
+<6> Makes swiping possible. The key is needed so that Flutter knows which entry is which.
+<7> Closes the screen and returns the text, without any spaces around it.
+
+=== Testing the app
+
+Widgets can be tested without an emulator. Our test adds a task and then checks whether it shows up in the list. Put it into `test/widget_test.dart` in place of the test that is already there.
+
+[source,dart]
+----
+import 'package:flutter_test/flutter_test.dart';
+import 'package:homework_tracker/main.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('adds a new task', (tester) async {
+    await tester.pumpWidget(const HomeworkApp());          // <1>
+
+    await tester.tap(find.byIcon(Icons.add));              // <2>
+    await tester.pumpAndSettle();                          // <3>
+    await tester.enterText(find.byType(TextField), 'Maths');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maths'), findsOneWidget);            // <4>
+    expect(find.text('Homework (1 open)'), findsOneWidget);
+  });
+}
+----
+<1> Starts the app inside the test.
+<2> Taps the plus button.
+<3> Waits until the new screen has finished opening.
+<4> Our task should now be there exactly once.
+
+You can run it with `flutter test`.
+
+[.small]
+_Further reading:_ {url-test}[Testing Flutter apps]
+
+== Best Practices & Summary
+
+You have now seen how a Flutter app is built out of widgets, how the screen updates when the state changes and how to get data from a server. That is already enough to start a small project of your own.
+
+=== Things to keep in mind
+
+* When a `build` method gets too long, split it into smaller widgets. It is much nicer to read that way.
+* Write `const` wherever you can, since Flutter can then reuse those widgets.
+* Only move state further up if another widget actually needs it.
+* Do not start requests directly in `build`.
+* Remember to dispose your controllers and timers.
+* Once the project grows, give your screens and models their own files.
+* Run `flutter analyze` and `flutter test` every now and then, not only at the very end.
+* Before adding a package, check when it was last updated and whether it works with `material_ui`.
+* Debug builds are a lot slower, so test the speed with `flutter run --profile` on a real phone.
+
+=== When is Flutter a good choice?
+
+Flutter becomes attractive for apps that are suppose to easily live on multiple platforms at once, such as Android and IOS and PC, or connect easily between them. I personally use Flutter for many of my apps, because I want to use my apps both on Mobile and PC and connect their data through a combined backend.
+Flutter also, does not have as much boilerplate code as other frontend-frameworks. So why not try it? Have a cool idea for a mobile app or a one-page application, try Flutter! 
+
+;]
+
+[.small]
+_Further reading:_ {url-docs}[Flutter documentation]; {url-migration}[Migration to `material_ui`]
